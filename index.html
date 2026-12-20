@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>金乡大蒜行情</title>
+<meta name="description" content="金乡大蒜四档价、一周走势、新闻热点与交易氛围，每日更新。">
+<style>
+  :root{
+    --bg:#f4f6f1; --surface:#ffffff; --surface2:#eef2e8;
+    --ink:#1c241a; --ink2:#55624f; --ink3:#84917c;
+    --line:#dde4d4; --brand:#2e5d33; --brand-ink:#ffffff;
+    --up:#c0392b; --down:#1e7d46; --flat:#7a8574;
+    --band:rgba(46,93,51,.16); --chart-line:#2e5d33;
+    --chip:#e7edde; --chip-on:#2e5d33;
+    --shadow:0 1px 2px rgba(28,36,26,.05),0 8px 24px -16px rgba(28,36,26,.25);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#12160f; --surface:#1b2117; --surface2:#232b1e;
+      --ink:#e9efe2; --ink2:#aebba4; --ink3:#7e8b74;
+      --line:#2e3829; --brand:#7fb98a; --brand-ink:#10160e;
+      --up:#e07a6a; --down:#5cc98a; --flat:#93a189;
+      --band:rgba(127,185,138,.20); --chart-line:#8fce9c;
+      --chip:#26301f; --chip-on:#7fb98a;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -16px rgba(0,0,0,.6);
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px 56px}
+  .num{font-variant-numeric:tabular-nums}
+
+  header{padding:28px 0 6px}
+  .dateline{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+  h1{font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-weight:900;font-size:clamp(28px,6vw,40px);letter-spacing:.02em;line-height:1.2}
+  .updated{color:var(--ink2);font-size:14px}
+  .verdict{
+    margin-top:14px;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:14px 18px;box-shadow:var(--shadow);
+    display:flex;gap:12px;align-items:flex-start;
+  }
+  .verdict .tag{
+    flex:none;background:var(--brand);color:var(--brand-ink);
+    font-size:13px;font-weight:700;border-radius:8px;padding:3px 10px;margin-top:2px;
+  }
+  .verdict p{font-size:15px}
+  .verdict p b{font-weight:700}
+
+  section{margin-top:34px}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+  h2{font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;font-weight:900;font-size:21px;letter-spacing:.02em}
+  .sec-head .hint{color:var(--ink3);font-size:13px;text-align:right}
+
+  .prices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(min-width:680px){.prices{grid-template-columns:repeat(4,1fr)}}
+  .price-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:16px;box-shadow:var(--shadow);
+  }
+  .price-card.hero{border-color:var(--brand);border-width:1.5px}
+  .price-card .name{font-size:14px;color:var(--ink2);font-weight:500;display:flex;justify-content:space-between;align-items:center}
+  .price-card .range{font-size:clamp(21px,5.4vw,27px);font-weight:700;letter-spacing:-.01em;margin-top:6px;white-space:nowrap}
+  .price-card .unit{font-size:13px;color:var(--ink3);font-weight:400}
+  .delta{font-size:13px;font-weight:500;margin-top:4px}
+  .delta.flat{color:var(--flat)} .delta.up{color:var(--up)} .delta.down{color:var(--down)}
+
+  .chart-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+  .grade-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .grade-tabs button{
+    appearance:none;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);
+    font:inherit;font-size:14px;font-weight:500;border-radius:999px;padding:8px 16px;min-height:38px;cursor:pointer;
+  }
+  .grade-tabs button[aria-pressed="true"]{background:var(--chip-on);border-color:var(--chip-on);color:var(--brand-ink);font-weight:700}
+  .chart-note{color:var(--ink3);font-size:13px;margin-top:6px}
+  svg.chart{width:100%;height:auto;display:block}
+  .chart .grid{stroke:var(--line);stroke-width:1}
+  .chart .axis{fill:var(--ink3);font-size:11px}
+  .chart .band{fill:var(--band)}
+  .chart .midline{fill:none;stroke:var(--chart-line);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+  .chart .dot{fill:var(--surface);stroke:var(--chart-line);stroke-width:2}
+  .chart .val{fill:var(--ink);font-size:11.5px;font-weight:700}
+
+  .duo{display:grid;gap:12px}
+  @media(min-width:680px){.duo{grid-template-columns:1fr 1fr}}
+  .info-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .info-card h3{font-size:15px;font-weight:700;margin-bottom:6px}
+  .info-card p{font-size:14.5px;color:var(--ink2)}
+  .info-card .big{font-size:26px;font-weight:700;color:var(--ink);line-height:1.3}
+  .info-card .big small{font-size:14px;color:var(--ink3);font-weight:400}
+
+  .news-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .news-filters button{
+    appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink2);
+    font:inherit;font-size:14px;border-radius:999px;padding:8px 16px;min-height:38px;cursor:pointer;
+  }
+  .news-filters button[aria-pressed="true"]{background:var(--chip-on);border-color:var(--chip-on);color:var(--brand-ink);font-weight:700}
+  .news-list{display:grid;gap:12px}
+  .news-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .news-meta{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--ink3);margin-bottom:6px}
+  .news-meta .cat{background:var(--chip);color:var(--ink);border-radius:6px;padding:1px 8px;font-weight:500}
+  .news-item h3{font-size:16.5px;font-weight:700;line-height:1.45}
+  .news-item p{font-size:14.5px;color:var(--ink2);margin-top:5px}
+  .news-item a{color:var(--brand);text-decoration:none;font-weight:500;padding:4px 0;display:inline-block}
+  .news-item a:hover{text-decoration:underline}
+  .news-src{margin-top:4px;font-size:13.5px}
+
+  .records{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+  .rec-row{display:grid;grid-template-columns:64px 1fr;gap:4px 14px;padding:13px 16px;border-top:1px solid var(--line)}
+  .rec-row:first-child{border-top:none}
+  .rec-date{font-weight:700;font-size:15px;padding-top:1px}
+  .rec-date small{display:block;color:var(--ink3);font-weight:400;font-size:12px}
+  .rec-prices{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14.5px}
+  .rec-prices span{white-space:nowrap}
+  .rec-prices i{font-style:normal;color:var(--ink3);font-size:13px;margin-right:5px}
+  .rec-note{grid-column:2;font-size:13.5px;color:var(--ink2)}
+
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;color:var(--ink3);font-size:13px;line-height:1.8}
+  footer a{color:var(--ink2);padding:2px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="dateline">
+      <h1>金乡大蒜行情</h1>
+      <span class="updated" id="updatedLine"></span>
+    </div>
+    <div class="verdict">
+      <span class="tag">今日判断</span>
+      <p id="verdictText"></p>
+    </div>
+  </header>
+
+  <section aria-label="四档价">
+    <div class="sec-head">
+      <h2>四档价</h2>
+      <span class="hint">元 / 斤 · 公开报价</span>
+    </div>
+    <div class="prices" id="priceCards"></div>
+  </section>
+
+  <section aria-label="一周走势">
+    <div class="sec-head">
+      <h2>一周走势</h2>
+      <span class="hint">阴影为当日报价区间，折线为中间价</span>
+    </div>
+    <div class="chart-card">
+      <div class="grade-tabs" id="gradeTabs" role="group" aria-label="选择规格"></div>
+      <div id="chartBox"></div>
+      <p class="chart-note" id="chartNote"></p>
+    </div>
+  </section>
+
+  <section aria-label="交易氛围与库存">
+    <div class="duo">
+      <div class="info-card">
+        <h3>交易氛围</h3>
+        <p id="atmosphereText"></p>
+      </div>
+      <div class="info-card">
+        <h3>库存去库</h3>
+        <p class="big num">376.2 <small>万吨 · 六产区总库存</small></p>
+        <p id="inventoryText" style="margin-top:6px"></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="新闻热点">
+    <div class="sec-head">
+      <h2>新闻热点</h2>
+      <span class="hint">出口 / 蒜片 / 天气 / 库存 / 电子盘</span>
+    </div>
+    <div class="news-filters" id="newsFilters" role="group" aria-label="新闻分类"></div>
+    <div class="news-list" id="newsList"></div>
+  </section>
+
+  <section aria-label="每日记录">
+    <div class="sec-head">
+      <h2>每日记录</h2>
+      <span class="hint">四档价 · 元/斤</span>
+    </div>
+    <div class="records" id="recordsBox"></div>
+  </section>
+
+  <footer>
+    <p>价格为中蒜通公开报价，不等于整库实际成交价，成交以买卖双方议价为准。Mysteel 数据为周报口径（12.10–12.17），非当日价。</p>
+    <p>来源：<a href="https://www.51garlic.com/jg/show.php?itemid=259582" target="_blank" rel="noopener">中蒜通</a> · <a href="https://ncp.mysteel.com/a/26121718/1274949C7654C9EF.html" target="_blank" rel="noopener">Mysteel 周报</a>。本页每日更新。</p>
+  </footer>
+
+</div>
+
+<script>
+/* ===== 每日更新区：改这里的数据即可 ===== */
+var GRADES = [
+  { key:"general", name:"一般混级" },
+  { key:"rice",    name:"蒜米料" },
+  { key:"good",    name:"好混级" },
+  { key:"big",     name:"中大混级" }
+];
+var DAYS = [
+  { date:"2026-12-14", general:[1.65,1.75], rice:[1.06,1.36], good:[2.06,2.16], big:[2.27,2.38],
+    note:"" },
+  { date:"2026-12-16", general:[1.57,1.67], rice:[1.00,1.25], good:[1.98,2.08], big:[2.22,2.32],
+    note:"货源供应偏多，卖家随行出货、部分主动让价；买家刚需挑拣压价，主流价格下滑三四分。" },
+  { date:"2026-12-17", general:[1.52,1.62], rice:[0.97,1.23], good:[1.92,2.05], big:[2.15,2.30],
+    note:"上午氛围清淡，下午略有好转，装货车辆增多，成交以蒜米和能分级的货源为主。" },
+  { date:"2026-12-18", general:[1.48,1.58], rice:[0.90,1.20], good:[1.85,2.02], big:[2.12,2.28],
+    note:"货源供应偏多，个别卖家因资金压力超前卖货；买家刚需挑拣压价，成交量不大，中高位货源下滑明显。" },
+  { date:"2026-12-19", general:[1.46,1.56], rice:[0.90,1.20], good:[1.80,2.00], big:[2.10,2.26],
+    note:"库内蒜微弱运行，走货量略有增加；买家刚需挑拣低价位货源，限价、压价采购，议价空间收窄。" },
+  { date:"2026-12-20", general:[1.46,1.56], rice:[0.90,1.20], good:[1.80,2.00], big:[2.10,2.26],
+    note:"待售货源以原有为主、新出货源不多，卖家随行售货；买家刚需限价挑拣，加工厂和发市场客商挑拣对口货源，整体走货一般，未见整库拿货，四档价与昨日持平。" }
+];
+var VERDICT = "<b>偏弱企稳，跌势暂止，还没反弹。</b>12 月 20 日四档价与昨日完全持平，一般混级 1.46–1.56 元/斤；买家刚需限价挑拣，走货一般，未见整库拿货。";
+var INVENTORY = "Mysteel 周报（12.10–12.17）：一周减少 15.3 万吨，去库节奏小幅提速，但绝对量仍处历史高位。同期金乡一般混级采集价 1.65 元/斤，创本产季新低（周均口径）。";
+var NEWS = [
+  { date:"2026-12-21", cat:"产区天气", title:"金乡未来一周晴到多云为主，25 日起明显降温",
+    summary:"12 月 21 日晴，最高 8℃、最低 -4℃；22–24 日多云，最高 5–9℃；25 日起降温，最高 4℃、最低 -8℃，北风加大。未来一周基本无雨雪，对库内交易和走货影响有限。",
+    source:"weather.com", url:"https://weather.com/cn/city/jinxiang/tenday" },
+  { date:"2026-12-20", cat:"交易氛围", title:"12 月 20 日金乡行情基本平稳，四档价持平",
+    summary:"待售货源以原有为主，卖家随行售货；买家刚需限价挑拣，加工厂和发市场客商挑拣对口货源，整体走货一般，未见整库拿货。一般混级 1.46–1.56 元/斤，与昨日持平。",
+    source:"中蒜通", url:"https://www.51garlic.com/jg/show.php?itemid=259582" },
+  { date:"2026-12-19", cat:"行情热点", title:"交易氛围略好，议价空间收窄",
+    summary:"12 月 19 日库内蒜微弱运行，加工厂和发市场客商挑拣低价位货源限价收购，卖家议价空间收窄，成交量较昨日有所增加；金乡一般混级 1.46–1.56 元/斤。",
+    source:"中蒜通", url:"https://www.51garlic.com/zx/show.php?itemid=7049" },
+  { date:"2026-12-17", cat:"库存去库", title:"Mysteel 周报：六产区库存 376.2 万吨，周减 15.3 万吨",
+    summary:"12.10–12.17 一周大蒜延续弱势下行、跌幅收窄，金乡一般混级采集价跌至 1.65 元/斤创本产季新低；六产区总库存降至 376.2 万吨，去库小幅提速，但绝对量仍处历史高位。",
+    source:"Mysteel", url:"https://ncp.mysteel.com/a/26121718/1274949C7654C9EF.html" },
+  { date:"2026-12-14", cat:"蒜片加工", title:"Mysteel 日评：金乡蒜米上移至 2.20 元/斤，脱水蒜片持稳",
+    summary:"12 月 14 日主产区行情整体平稳，六产区 14 个采集规格报价持平；加工端分化，金乡杂交蒜米上移 0.10 元/斤至 2.20 元/斤，兰陵蒜米跌至 1.85 元/斤，金乡脱水蒜片中间价持稳。",
+    source:"Mysteel", url:"https://list1.mysteel.com/zhishi/dscjkx.html" },
+  { date:"2026-12-11", cat:"电子盘", title:"中亚国际大蒜交收标准品 2.23 元/斤",
+    summary:"12 月 11 日 Mysteel 金乡库内蒜动态：一般混级中间价 1.70 元/斤、蒜米料 1.19 元/斤，各规格环比持平，走货速度不快、换手率低；中亚国际大蒜交收标准品价格 2.23 元/斤。",
+    source:"Mysteel", url:"https://www.mysteel.com/hot/1625970.html" },
+  { date:"2026-11-25", cat:"出口", title:"印尼配额规则重构，年末对华采购量将回落",
+    summary:"2026 年印尼共发放大蒜配额约 60.20 万吨，1–10 月已进口 51.33 万吨；预计 11 月下旬–12 月印尼对中国大蒜采购量回落至 3 万吨以内，出口端对国内市场的利多支撑减弱。",
+    source:"新浪财经", url:"https://finance.sina.com.cn/money/future/roll/2026-11-25/doc-inizxiai9538456.shtml" }
+];
+/* ===== 数据区结束 ===== */
+
+function fmt(n){ return n.toFixed(2); }
+function md(date){ var p=date.split("-"); return (+p[1])+"月"+(+p[2])+"日"; }
+function mdShort(date){ var p=date.split("-"); return (+p[1])+"-"+(+p[2]); }
+
+var latest = DAYS[DAYS.length-1], prev = DAYS[DAYS.length-2];
+
+document.getElementById("updatedLine").textContent =
+  md(latest.date) + "行情 · 每日更新";
+document.getElementById("verdictText").innerHTML = VERDICT;
+document.getElementById("atmosphereText").textContent = latest.note;
+document.getElementById("inventoryText").textContent = INVENTORY;
+
+(function(){
+  var html = "";
+  GRADES.forEach(function(g, i){
+    var cur = latest[g.key], old = prev[g.key];
+    var dMid = (cur[0]+cur[1])/2 - (old[0]+old[1])/2;
+    var cls, txt;
+    if (Math.abs(dMid) < 0.005){ cls="flat"; txt="与昨日持平"; }
+    else if (dMid > 0){ cls="up"; txt="▲ 较昨日 +" + fmt(dMid); }
+    else { cls="down"; txt="▼ 较昨日 " + fmt(dMid); }
+    html += '<div class="price-card' + (i===0 ? " hero" : "") + '">'
+      + '<div class="name">' + g.name + (i===0 ? '<span>主看</span>' : '') + '</div>'
+      + '<div class="range num">' + fmt(cur[0]) + '–' + fmt(cur[1]) + ' <span class="unit">元/斤</span></div>'
+      + '<div class="delta ' + cls + '">' + txt + '</div></div>';
+  });
+  document.getElementById("priceCards").innerHTML = html;
+})();
+
+var currentGrade = "general";
+function drawChart(){
+  var W=820, H=300, padL=52, padR=48, padT=26, padB=34;
+  var vals = [];
+  DAYS.forEach(function(d){ vals.push(d[currentGrade][0], d[currentGrade][1]); });
+  var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  var span = Math.max(max-min, 0.1);
+  min -= span*0.18; max += span*0.18;
+  function X(i){ return padL + (W-padL-padR) * (DAYS.length===1 ? .5 : i/(DAYS.length-1)); }
+  function Y(v){ return padT + (H-padT-padB) * (1 - (v-min)/(max-min)); }
+
+  var s = '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="一周价格走势图">';
+  for (var k=0;k<=3;k++){
+    var v = min + (max-min)*k/3, y = Y(v);
+    s += '<line class="grid" x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'"/>';
+    s += '<text class="axis num" x="'+(padL-8)+'" y="'+(y+4)+'" text-anchor="end">'+fmt(v)+'</text>';
+  }
+  var top = DAYS.map(function(d,i){ return X(i)+","+Y(d[currentGrade][1]); }).join(" ");
+  var bot = DAYS.map(function(d,i){ return X(i)+","+Y(d[currentGrade][0]); }).reverse().join(" ");
+  s += '<polygon class="band" points="'+top+" "+bot+'"/>';
+  var mid = DAYS.map(function(d,i){
+    var m=(d[currentGrade][0]+d[currentGrade][1])/2;
+    return X(i)+","+Y(m);
+  }).join(" ");
+  s += '<polyline class="midline" points="'+mid+'"/>';
+  DAYS.forEach(function(d,i){
+    var m=(d[currentGrade][0]+d[currentGrade][1])/2;
+    s += '<circle class="dot" cx="'+X(i)+'" cy="'+Y(m)+'" r="4"/>';
+    s += '<text class="val num" x="'+X(i)+'" y="'+(Y(d[currentGrade][1])-9)+'" text-anchor="middle">'
+       + fmt(d[currentGrade][0])+'–'+fmt(d[currentGrade][1])+'</text>';
+    s += '<text class="axis" x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle">'+mdShort(d.date)+'</text>';
+  });
+  s += '</svg>';
+  document.getElementById("chartBox").innerHTML = s;
+
+  var first = DAYS[0][currentGrade], last = latest[currentGrade];
+  var dMid = (last[0]+last[1])/2 - (first[0]+first[1])/2;
+  var gname = GRADES.filter(function(g){return g.key===currentGrade;})[0].name;
+  document.getElementById("chartNote").textContent =
+    gname + "中间价一周" + (dMid<0 ? "累计下跌 " + fmt(-dMid) : dMid>0 ? "累计上涨 " + fmt(dMid) : "基本持平")
+    + " 元/斤（" + mdShort(DAYS[0].date) + " → " + mdShort(latest.date) + "）。";
+}
+(function(){
+  var box = document.getElementById("gradeTabs");
+  GRADES.forEach(function(g){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = g.name;
+    b.setAttribute("aria-pressed", g.key===currentGrade ? "true" : "false");
+    b.addEventListener("click", function(){
+      currentGrade = g.key;
+      box.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      drawChart();
+    });
+    box.appendChild(b);
+  });
+  drawChart();
+})();
+
+(function(){
+  var cats = ["全部"];
+  NEWS.forEach(function(n){ if (cats.indexOf(n.cat) < 0) cats.push(n.cat); });
+  var fbox = document.getElementById("newsFilters");
+  var list = document.getElementById("newsList");
+  function render(cat){
+    var html = "";
+    NEWS.filter(function(n){ return cat==="全部" || n.cat===cat; }).forEach(function(n){
+      html += '<article class="news-item">'
+        + '<div class="news-meta"><span class="cat">'+n.cat+'</span><span>'+md(n.date)+'</span></div>'
+        + '<h3>'+n.title+'</h3><p>'+n.summary+'</p>'
+        + '<p class="news-src">来源：<a href="'+n.url+'" target="_blank" rel="noopener">'+n.source+' 原文 ↗</a></p>'
+        + '</article>';
+    });
+    list.innerHTML = html || '<p style="color:var(--ink3)">该分类暂无新闻。</p>';
+  }
+  cats.forEach(function(c, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = c;
+    b.setAttribute("aria-pressed", i===0 ? "true" : "false");
+    b.addEventListener("click", function(){
+      fbox.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      b.setAttribute("aria-pressed","true");
+      render(c);
+    });
+    fbox.appendChild(b);
+  });
+  render("全部");
+})();
+
+(function(){
+  var html = "";
+  DAYS.slice().reverse().forEach(function(d){
+    var prices = GRADES.map(function(g){
+      return '<span class="num"><i>'+g.name+'</i>'+fmt(d[g.key][0])+'–'+fmt(d[g.key][1])+'</span>';
+    }).join("");
+    html += '<div class="rec-row">'
+      + '<div class="rec-date">'+mdShort(d.date)+'<small>'+d.date.slice(0,4)+'</small></div>'
+      + '<div class="rec-prices">'+prices+'</div>'
+      + (d.note ? '<p class="rec-note">'+d.note+'</p>' : '')
+      + '</div>';
+  });
+  document.getElementById("recordsBox").innerHTML = html;
+})();
+</script>
+</body>
+</html>
