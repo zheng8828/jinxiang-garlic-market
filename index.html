@@ -200,7 +200,7 @@
 
 <script>
 /* ===== 每日更新区：改这里的数据即可 ===== */
-var UPDATED_AT = "2026-12-26";
+var UPDATED_AT = "2026-12-27";
 var GRADES = [
   { key:"general", name:"一般混级" },
   { key:"rice",    name:"蒜米料" },
@@ -252,6 +252,9 @@ var NEWS = [
   { date:"2026-12-24", cat:"产区天气", title:"寒潮发力！中东部气温将陆续降至低点 南方有大范围阴雨",
     summary:"12月24日至27日寒潮继续影响我国，南岭以北气温先后下降6至8℃，黄淮东部等部分地区降温8至10℃。24日山东半岛北部等地部分地区有小到中雪或雨夹雪，江淮、江南、华南等地大部地区有小到中雨。",
     source:"中国天气网", url:"http://news.weather.com.cn/2026/12/4907129.shtml" },
+  { date:"2026-12-23", cat:"行情热点", title:"情绪影响短期供需，春节前产地蒜价或以稳为主",
+    summary:"卓创资讯称，截至12月21日金乡产地红皮中混级大蒜2.05元/斤，环比下跌13.42%、同比下跌25.99%；本年度大蒜库存量创历史新高、供过于求，11-12月上旬出口随印尼采购结束需求量减少。",
+    source:"和讯/卓创资讯", url:"https://consume.hexun.com/2026-12-23/225462688.html" },
   { date:"2026-12-23", cat:"产区天气", title:"23日起将有寒潮影响我国",
     summary:"中央气象台12月23日06时发布寒潮蓝色预警，预计23日至26日中东部大部地区气温下降6～8℃，黄淮东部等地部分地区降温8～10℃，山东半岛等地的部分地区有小到中雪。",
     source:"种业商务网（来源：中央气象台）", url:"https://www.chinaseed114.com/news/30/news_146716.html" },
@@ -301,7 +304,7 @@ function mdShort(date){ var p=date.split("-"); return (+p[1])+"-"+(+p[2]); }
 var latest = DAYS[DAYS.length-1], prev = DAYS[DAYS.length-2];
 
 document.getElementById("updatedLine").textContent =
-  "页面更新至 " + UPDATED_AT + " · 最新四档价仍为2026-12-22记录（中蒜通），2026-12-23至2026-12-26暂无新的中蒜通金乡四档报价记录";
+  "页面更新至 " + UPDATED_AT + " · 最新四档价仍为2026-12-22记录（中蒜通），2026-12-23至2026-12-27暂无新的中蒜通金乡四档报价记录";
 document.getElementById("verdictText").innerHTML = VERDICT;
 document.getElementById("atmosphereText").textContent = latest.note;
 document.getElementById("inventoryText").textContent = INVENTORY;
